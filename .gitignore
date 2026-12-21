@@ -1,0 +1,21 @@
+# Virtual environment
+myvenv/
+venv/
+
+# Environment variables / secrets
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database
+*.db
+*.sqlite3
+
+# VS Code settings
+.vscode/
+
+# Other
+*.log
+.DS_Store
