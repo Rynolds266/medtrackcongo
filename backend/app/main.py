@@ -9,4 +9,4 @@ app=FastAPI(title="MedTrack congo")
 
 @app.get("/")
 def read_route():
-    return {"Medtrack congo is running"}
+    return {"Medtrack congo is running enough"}
