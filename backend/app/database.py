@@ -7,13 +7,13 @@ engine = create_engine(
     settings.DATABASE_URL , connect_args={"check_same_thread":False}
 )
 
-session = sessionmaker(autocommit=False , autoflush=False  , bind=engine)
+SessionLocal = sessionmaker(autocommit=False , autoflush=False  , bind=engine)
 
 class Base(DeclarativeBase):
     pass
 
 def get_db():
-    db = session
+    db = SessionLocal()
     try:
         yield db
     finally:

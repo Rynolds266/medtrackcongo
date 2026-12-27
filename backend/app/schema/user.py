@@ -1,9 +1,8 @@
 from pydantic import BaseModel , EmailStr
 
 class UserCreate(BaseModel):
-    id:int
     email:EmailStr
-    passowrd:str
+    password:str
     full_name:str
 
 
