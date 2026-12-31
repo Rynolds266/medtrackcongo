@@ -1,16 +1,27 @@
 from fastapi import APIRouter , HTTPException , status , Depends
 from sqlalchemy.orm import Session
-from app.schema.user import UserOut, UserCreate
+from app.schema.user import UserOut, UserCreate , LoginRequest
 from app.database import get_db
 from app.models.user import User
-from app.security import hashing_password
+from app.security import hashing_password , create_access_token , verify_password , get_current_user
+
+
 
 router=APIRouter(prefix="/auth")
 
 @router.post("/login")
-def login():
+def login(user_data:LoginRequest , db:Session=Depends(get_db)):
 
-    return {"message":"this is login page"}
+    user=db.query(User).filter(User.email==user_data.email).first()
+
+    if not user or not verify_password(user_data.password , user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED , 
+            detail="wrong password or email doesnt exist"
+        )
+    access_token=create_access_token(data={"sub":(user.id)})
+
+    return {"access_token":access_token}
 
 
 @router.post("/logout")
@@ -45,3 +56,20 @@ def register(user_data:UserCreate , db:Session=Depends(get_db) ):
      db.refresh(new_user)
 
      return new_user
+
+@router.get("/me")
+def get_me(get_current_user:str=Depends(get_current_user), db: Session = Depends(get_db)):
+    # For testing only — returns the first user in the database
+    user = db.query(User).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="No user found")
+    return {
+        "id": user.id,
+        "email": user.email,
+        "full_name": user.full_name
+    }
+
+@router.get("/vue")
+def voir(protect_endpoint:str=Depends(get_current_user)):
+
+    return {"message":"voir les gens"}
