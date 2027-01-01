@@ -4,24 +4,26 @@ from app.schema.user import UserOut, UserCreate , LoginRequest
 from app.database import get_db
 from app.models.user import User
 from app.security import hashing_password , create_access_token , verify_password , get_current_user
+from fastapi.security import OAuth2PasswordRequestForm
 
 
 
 router=APIRouter(prefix="/auth")
 
 @router.post("/login")
-def login(user_data:LoginRequest , db:Session=Depends(get_db)):
+def login(form_data:OAuth2PasswordRequestForm=Depends() ,db:Session=Depends(get_db)):
 
-    user=db.query(User).filter(User.email==user_data.email).first()
+    user=db.query(User).filter(User.email==form_data.username).first()
 
-    if not user or not verify_password(user_data.password , user.hashed_password):
+    if not user or not verify_password(form_data.password , user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED , 
             detail="wrong password or email doesnt exist"
         )
-    access_token=create_access_token(data={"sub":(user.id)})
+    access_token=create_access_token(data={"sub":str(user.id)})
 
     return {"access_token":access_token}
+
 
 
 @router.post("/logout")

@@ -6,7 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from fastapi import Depends , HTTPException , status
 from app.config import settings
 
-Oauth=OAuth2PasswordBearer(tokenUrl="/auth/login")
+Oauth_scheme=OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 pass_context=CryptContext(schemes=["bcrypt"] , deprecated="auto")
 
@@ -31,7 +31,8 @@ def create_access_token(data:dict):
     return encode_jwt
 
 
-def get_current_user(user_store_token:int=Depends(Oauth)):
+def get_current_user(token:str=Depends(Oauth_scheme)):
+    
     raise_token_excetion=HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED ,
         detail="NOT AUTHORIZED",
@@ -39,12 +40,13 @@ def get_current_user(user_store_token:int=Depends(Oauth)):
     )
 
     try:
-         payload=jwt.decode(user_store_token , settings.SECRET_KEY , algorithms=[settings.ALGORITHM])
+         payload=jwt.decode(token , settings.SECRET_KEY , algorithms=[settings.ALGORITHM])
+       
          get_user_id:str=payload.get("sub")
          if get_user_id is None:
              raise raise_token_excetion
     except JWTError:
-        raise_token_excetion
-        
+            
+            raise raise_token_excetion
 
-    return get_user_id
+    return int(get_user_id)
